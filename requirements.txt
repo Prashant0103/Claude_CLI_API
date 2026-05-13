@@ -1,0 +1,9 @@
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+pydantic>=2.7.0
+anthropic>=0.26.0   # only needed for test_client.py
+
+# testing
+pytest>=8.0
+pytest-asyncio>=0.23
+httpx>=0.27
