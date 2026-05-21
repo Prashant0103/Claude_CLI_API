@@ -129,7 +129,7 @@ async def create_message(request: MessagesRequest, raw_request: Request):
     async with _cli_sem:
         try:
             text = await asyncio.wait_for(
-                run_claude_cli(prompt),
+                run_claude_cli(prompt, request.model),
                 timeout=RESPONSE_DEADLINE,
             )
         except asyncio.TimeoutError:
@@ -200,7 +200,7 @@ async def _stream_sse(
     total_chars = 0
     async with _cli_sem:
         try:
-            async for chunk in stream_claude_cli(prompt):
+            async for chunk in stream_claude_cli(prompt, model):
                 if not chunk:
                     continue
                 total_chars += len(chunk)

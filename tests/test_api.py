@@ -41,12 +41,12 @@ def parse_sse(text: str) -> list:
     return events
 
 
-async def _fake_stream_ok(prompt):
+async def _fake_stream_ok(prompt, model):
     for chunk in ["Hello", " ", "world", "!"]:
         yield chunk
 
 
-async def _fake_stream_error(prompt):
+async def _fake_stream_error(prompt, model):
     yield "partial"
     raise RuntimeError("CLI crashed mid-stream")
 

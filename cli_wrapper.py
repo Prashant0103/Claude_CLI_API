@@ -1,8 +1,8 @@
 """
 Thin wrapper around the `claude` CLI.
 
-Non-streaming:  claude -p <prompt> --output-format text      (plain text, no JSON overhead)
-Streaming:      claude -p <prompt> --output-format stream-json  (NDJSON, read as raw byte chunks)
+Non-streaming:  claude -p <prompt> --output-format text --model <id>
+Streaming:      claude -p <prompt> --output-format stream-json --model <id>
 
 Optimisation notes
 ──────────────────
@@ -78,15 +78,27 @@ def _extract_text(content) -> str:
 # ── Non-streaming call ────────────────────────────────────────────────────────
 
 
-async def run_claude_cli(prompt: str) -> str:
+async def run_claude_cli(prompt: str, model: str) -> str:
     """
     Run the CLI and return the full response text.
 
     Uses --output-format text so there is zero JSON-parsing overhead —
     the raw stdout IS the answer.
     """
-    cmd = [CLAUDE_CLI_CMD, "-p", prompt, "--output-format", "text"]
-    logger.debug("CLI exec: %s -p <prompt> --output-format text", CLAUDE_CLI_CMD)
+    cmd = [
+        CLAUDE_CLI_CMD,
+        "-p",
+        prompt,
+        "--output-format",
+        "text",
+        "--model",
+        model,
+    ]
+    logger.debug(
+        "CLI exec: %s -p <prompt> --output-format text --model %s",
+        CLAUDE_CLI_CMD,
+        model,
+    )
 
     try:
         proc = await asyncio.create_subprocess_exec(
@@ -167,7 +179,7 @@ def _parse_cli_output(raw: str) -> str:
 # ── Streaming call ────────────────────────────────────────────────────────────
 
 
-async def stream_claude_cli(prompt: str) -> AsyncIterator[str]:
+async def stream_claude_cli(prompt: str, model: str) -> AsyncIterator[str]:
     """
     Yield text chunks from the CLI as they arrive.
 
@@ -176,8 +188,20 @@ async def stream_claude_cli(prompt: str) -> AsyncIterator[str]:
     Complete JSON lines in the buffer are parsed and only the text is yielded;
     any non-JSON residue is forwarded verbatim.
     """
-    cmd = [CLAUDE_CLI_CMD, "-p", prompt, "--output-format", "stream-json"]
-    logger.debug("CLI stream: %s -p <prompt> --output-format stream-json", CLAUDE_CLI_CMD)
+    cmd = [
+        CLAUDE_CLI_CMD,
+        "-p",
+        prompt,
+        "--output-format",
+        "stream-json",
+        "--model",
+        model,
+    ]
+    logger.debug(
+        "CLI stream: %s -p <prompt> --output-format stream-json --model %s",
+        CLAUDE_CLI_CMD,
+        model,
+    )
 
     try:
         proc = await asyncio.create_subprocess_exec(
